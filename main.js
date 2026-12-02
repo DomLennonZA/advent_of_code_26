@@ -1,64 +1,40 @@
 const assert = require('node:assert');
+const path = {
+    "r": 0,
+    "o": 1,
+    "y": 2,
+    "g": 3,
+    "b": 4,
+    "v": 5
+}
 
-function calc(input, findLowest = false) {
-    const numIds = 3;
-    let result = 1;
-    let top = [];
-    let map = {};
-    const compareFunc = findLowest ? (a, b) => a < b : (a, b) => a > b;
-
-    let arr = input.split("\n");
-    for (let i = 0; i < arr.length; i++) {
-        if (!map[arr[i]]) {
-            map[arr[i]] = 0;
-        }
-
-        map[arr[i]] += 1;
+function calc(input, start = 'r') {
+    if (input.length === 0) {
+        return 0;
     }
 
-    for (const id in map) {
-        const val = map[id];
-        if (top.length < numIds || compareFunc(val, top[top.length - 1][1])) {
-            let i = top.length;
-            while (i > 0 && compareFunc(val, top[i - 1][1])) {
-                i--;
-            }
-            top.splice(i, 0, [id, val]);
-            if (top.length > 3) {
-                top.pop();
-            }
-        }
+    let result = 0;
+    let dest = input[0];
+    result = path[dest] - path[start];
+    // loop
+    if (result <= 0) {
+        result += 6;
     }
-
-    for (var i = 0; i < top.length; i++) {
-        result *= Number.parseInt(top[i][0]);
+    input = input.substring(1);
+    if (input.length > 0) {
+        result += calc(input, dest);
     }
 
     return result;
 }
 
-const input = `57
-57
-55
-57
-76
-78
-57
-45
-43
-78
-43
-76
-43
-78
-57
-45
-57
-76
-43
-43
-76`;
-
-assert.strictEqual(calc(input), 186276)
-assert.strictEqual(calc(input, true), 193050)
+assert.strictEqual(calc('r'), 6);
+assert.strictEqual(calc('o'), 1);
+assert.strictEqual(calc('og'), 3);
+assert.strictEqual(calc('obbvb'), 16);
+assert.strictEqual(calc('roygbv'), 11);
+assert.strictEqual(calc('vbgyor'), 30);
+assert.strictEqual(calc('vvvvvv'), 35);
 console.log("PASSED");
+
+console.log("result: ", calc('vobroyyyrrvyyyyyorvbyrobrvyyvryybyvyrrvvbovorvvobvbvyvyryrvbyyyyvyvbyvrovoobvvvyooyrvbyrvyoyooyyyvobryyrbyrybyobyvboryvrobyyvoooyyvvvoorovrbryrroryyrroyyyybovbovboorvovvrbvrybryyvbyoovrybrryvryvyrbyvybvovrorbrvyvyvbvyrrybyvvbrbrvryyybyobbvyryorvooybvrvybyyyryvbbrbyvvyryrvbovrrbobyrbrbvbvyrobyyvyrorbrbbybvbyobrbyryvyyyrovyvrrrvvyboyrbvyrvbryrrrrbbrvbrvyrryrorrbyyrroovybryvvbyobyyyyboyrvvyooboooyyybbbyyyvobyrrbrorrrrrryoyvbyvbyrvrvrvyoyvvvyvbyvbyorrvvybyyvbyvoryrvbrvrbvvbovrbrvoybbbvovboovyrvrvobyvoorybyvybbyyvryryvyryrrvorbyrobrvbvyybyvyryvvyvyvrybyrybbyyorbvryrbyrbyyorbvvyrvyyvyvyryrvorrorvyrrvyrrbvvvvrovyoyoybrryrbrryyryrbvyvbyyyvybrroyyoyrrborroyyrbrovvvroboybvryryvvobbvbvyovorvrbyvvyyvyvoobroyyyvyovyyrbobvyrooroyvyvbyoboovyyvrbvyvyyrryroybrybooybbyyvyvyoyybvryybvobobyyoryyryrryyoooorrvvbyybyyobyvvrrorrvyboorrooyovyyvyybrvryyvobborrroboyvyvvrrvrorbroryyrvyyrybyryvrryoryoybyyybrbvyryryvbrbovrovrvyroorobyvvvooybyvrvrbyrbyvbvybvrbroyrvvrbyrryrrbrrvyrvyryyyvrroyvbryovvvvoryrryobyorrybyrbryrbyryyyoryvovvorrrvvyryrovvoyyoorrvyyoybrvyvrvyyrorbyvvovrvryryb'));
